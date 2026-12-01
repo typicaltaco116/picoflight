@@ -33,3 +33,9 @@ uint64_t smartDelay(uint64_t delay_us);
 
 float safeCastFloat(uint32_t x);
 uint32_t safeCastInt(float x);
+
+typedef struct {
+    float x;
+    float y;
+    float z;
+} float3_t;

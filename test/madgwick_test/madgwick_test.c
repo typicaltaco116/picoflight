@@ -5,6 +5,7 @@
 #include <picoflight/orientation/types.h>
 #include <picoflight/core/cli.h>
 #include <picoflight/core/utilities.h>
+#include <picoflight/estimation/lowpass.h>
 
 // PICO-sdk Headers
 #include <pico/stdlib.h>
@@ -50,8 +51,10 @@ int main()
     while (!stdio_usb_connected());
     cliProcessInputBlocking();
 
+    lowpassInit(10.0f, LOOP_RATE_INV);
+
     while (1) {
-        imuVectors_t IMU_data = imuGetData();
+        imuVectors_t IMU_data = lowpassApply(imuGetData());
 
         platformState_t state = madgwickCompute(IMU_data, LOOP_RATE_INV);
 
