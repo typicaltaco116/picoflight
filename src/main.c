@@ -18,7 +18,7 @@
 #include <hardware/watchdog.h>
 
 // Standard Headers
-#include <stdio.h>
+#include <string.h>
 
 
 // Global Variables
@@ -110,6 +110,13 @@ int main(void)
 {
     picoflightInit();
 
+    bodyAngles_t angleSetpoints;
+    bodyRates_t rateSetpoints;
+    bool isFailsafe = false;
+    bool isArmed = calibrationPrearm;
+    bool isAngle = false;
+    float throttle = -1;
+
     // Main loop.
     uint64_t deltaTime_us = LOOP_PERIOD_US;
     while (1) {
@@ -121,19 +128,25 @@ int main(void)
         platformState_t state = madgwickCompute(IMU_data, dt); 
 
         rc_t radioChannels;
-        sbusGetChannels(radioChannels);
+        if (sbusGetChannels(radioChannels)) {
+            isFailsafe = sbusGetIsFailsafe();
+            isArmed = !isFailsafe && calibrationPrearm;
+            isArmed = isArmed && (radioChannels[ARM_CHANNEL] > 0.0f);
+            outputMixerSetArm(isArmed);
+            isAngle = (radioChannels[MODE_CHANNEL] < 0.0f);
 
-        bool isFailsafe = sbusGetIsFailsafe();
-        bool isArmed = !isFailsafe && calibrationPrearm;
-        isArmed = isArmed && (radioChannels[ARM_CHANNEL] > 0.0f);
-        outputMixerSetArm(isArmed);
-        bool isAngle = (radioChannels[MODE_CHANNEL] < 0.0f);
+            throttle = radioChannels[THROT_CHANNEL];
 
-        float throttle = radioChannels[THROT_CHANNEL];
+            if (isAngle) {
+                angleSetpoints = rcMixerGetAngleSetpoints(radioChannels);
+            }
+            else {
+                rateSetpoints = rcMixerGetRateSetpoints(radioChannels);
+            }
+        }
 
         bodyRates_t command;
         if (isAngle) {
-            bodyAngles_t angleSetpoints = rcMixerGetAngleSetpoints(radioChannels);
             command = pid3AxisGetAngleResponse(
                     controller,
                     state,
@@ -143,7 +156,6 @@ int main(void)
             );
         }
         else {
-            bodyRates_t rateSetpoints = rcMixerGetRateSetpoints(radioChannels);
             command = pid3AxisGetRateResponse(
                     controller,
                     state,
@@ -155,7 +167,10 @@ int main(void)
 
         float outputs[4];
         outputMixerGetOutputs(command, throttle, outputs);
-        dshotx4SendNormThrottles(outputs);
+        if (isArmed)
+            dshotx4SendNormThrottles(outputs);
+        else
+            dshotx4SendThrottles((uint16_t[]){0, 0, 0, 0});
 
         deltaTime_us = smartDelay(LOOP_PERIOD_US);
     } // end while (true)
