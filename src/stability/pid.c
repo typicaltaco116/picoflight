@@ -59,7 +59,7 @@ float pidGetResponse(
 
     float d_term = obj->gains.d * measurementDot;
 
-    return constrainf(obj->gains.all * (p_term + i_term + d_term), -1.0f, 1.0f);
+    return 0.01f * obj->gains.all * (p_term + i_term + d_term);
 }
 
 
@@ -153,7 +153,7 @@ bodyRates_t pid3AxisGetAngleResponse(
     );
 
     float yawDotDot = (state.omega.yaw - obj->yawDifferentiatorState) / deltaTime;
-    obj->yawDifferentiatorState = yawDotDot;
+    obj->yawDifferentiatorState = state.omega.yaw;
     cmd.yaw = pidGetResponse(
             obj->yawRateController,
             setpoints.yaw,
@@ -176,7 +176,7 @@ bodyRates_t pid3AxisGetRateResponse(
     bodyRates_t cmd;
 
     float rollDotDot = (state.omega.roll - obj->rollDifferentiatorState) / deltaTime;
-    obj->rollDifferentiatorState = rollDotDot;
+    obj->rollDifferentiatorState = state.omega.roll;
     cmd.roll = pidGetResponse(
             obj->rollAngleController,
             setpoints.roll,
@@ -187,7 +187,7 @@ bodyRates_t pid3AxisGetRateResponse(
     );
 
     float pitchDotDot = (state.omega.pitch - obj->pitchDifferentiatorState) / deltaTime;
-    obj->pitchDifferentiatorState = pitchDotDot;
+    obj->pitchDifferentiatorState = state.omega.pitch;
     cmd.pitch = pidGetResponse(
             obj->pitchAngleController,
             setpoints.pitch,
@@ -198,7 +198,7 @@ bodyRates_t pid3AxisGetRateResponse(
     );
 
     float yawDotDot = (state.omega.yaw - obj->yawDifferentiatorState) / deltaTime;
-    obj->yawDifferentiatorState = yawDotDot;
+    obj->yawDifferentiatorState = state.omega.yaw;
     cmd.yaw = pidGetResponse(
             obj->yawRateController,
             setpoints.yaw,

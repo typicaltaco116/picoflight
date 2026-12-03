@@ -10,6 +10,7 @@ set(LINKED_LIBRARIES
 
 set(SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/estimation/madgwick.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/estimation/lowpass.c
     ${CMAKE_CURRENT_SOURCE_DIR}/sensors/mpu6050.c
     ${CMAKE_CURRENT_SOURCE_DIR}/sensors/imu.c
     ${CMAKE_CURRENT_SOURCE_DIR}/rc/sbus.c
