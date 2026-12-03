@@ -22,7 +22,7 @@
 #define MPU6050_I2C_INST    I2C_INSTANCE(1)
 #define MPU6050_I2C_BAUD    200E3
 #define MPU6050_SAMPLE_RATE MPU6050_8KHZ_RATE
-#define MPU6050_G_SCALE     MPU6050_GYRO_SCALE_500
+#define MPU6050_G_SCALE     MPU6050_GYRO_SCALE_250
 #define MPU6050_A_SCALE     MPU6050_ACCEL_SCALE_2
 
 #define LOOP_RATE           (1E3)
@@ -57,6 +57,13 @@ int main()
         imuVectors_t IMU_data = lowpassApply(imuGetData());
 
         platformState_t state = madgwickCompute(IMU_data, LOOP_RATE_INV);
+        float temp;
+        temp = state.theta.roll;
+        state.theta.roll = state.theta.pitch;
+        state.theta.pitch = temp;
+        temp = state.omega.roll;
+        state.omega.roll = state.omega.pitch;
+        state.omega.pitch = temp;
 
         printf("State = {%7.02f %7.02f %7.02f %7.02f %7.02f %7.02f}\r\n",
                 RAD_TO_DEG(state.theta.roll), RAD_TO_DEG(state.theta.pitch), RAD_TO_DEG(state.theta.yaw),
