@@ -46,9 +46,10 @@ void outputMixerGetQuadOutputs(bodyRates_t cmd, float throttle, float *outputs)
 
     if (_armedFlag) {
         throttle    = mapf(throttle, -1.0f, 1.0f, 0.0f, 1.0f);
-        cmd.roll    = mapf(cmd.roll, -1.0f, 1.0f, 0.0f, 1.0f);
-        cmd.pitch   = mapf(cmd.pitch, -1.0f, 1.0f, 0.0f, 1.0f);
-        cmd.yaw     = mapf(cmd.yaw, -1.0f, 1.0f, 0.0f, 1.0f);
+
+        cmd.roll    *= 0.1f;
+        cmd.pitch   *= 0.1f;
+        cmd.yaw     *= 0.1f;
 
         motor1 = constrainf(throttle - cmd.pitch + cmd.roll + cmd.yaw, 0.0f, 1.0f);
         motor2 = constrainf(throttle - cmd.pitch - cmd.roll - cmd.yaw, 0.0f, 1.0f);

@@ -108,7 +108,7 @@ void dshotx4SendRawThrottles(uint16_t *data)
 
 void dshotx4SendThrottles(uint16_t *data)
 {
-    for (uint8_t i = 0; i < _motors.pinCount; ++i) {
+    for (uint8_t i = 0; i < 4; ++i) {
         if (data[i] > 2000)
             data[i] = 2000;
         if (data[i] != 0) // Keep zero throttle zero.
@@ -121,7 +121,7 @@ void dshotx4SendThrottles(uint16_t *data)
 void dshotx4SendNormThrottles(float *data)
 {
     uint16_t intThrottles[4];
-    for (uint8_t i = 0; i < _motors.pinCount; ++i) {
+    for (uint8_t i = 0; i < 4; ++i) {
         intThrottles[i] = mapf(data[i], -1.0f, 1.0f, 0, 2000);
         if (intThrottles[i] > 2000)
             intThrottles[i] = 2000;
