@@ -159,27 +159,15 @@ void mpu6050BufferRead(uint8_t start_address, uint8_t *buffer, size_t length)
 void mpu6050GetRawData(int16_t* gyro_x, int16_t* gyro_y, int16_t* gyro_z,
                    int16_t* accel_x, int16_t* accel_y, int16_t* accel_z)
 {
-    uint8_t buffer[6];
+    uint16_t buffer[8];
 
-    mpu6050BufferRead(MPU6050_GYRO_XOUT_H, (uint8_t*)buffer, 6);
-
-    // Need to swap placement since RP2350 is little endian and MPU6050 outputs
-    // as big endian.
-    *((uint8_t*)gyro_x + 0) = *(buffer + 1);
-    *((uint8_t*)gyro_x + 1) = *(buffer + 0);
-    *((uint8_t*)gyro_y + 0) = *(buffer + 3);
-    *((uint8_t*)gyro_y + 1) = *(buffer + 2);
-    *((uint8_t*)gyro_z + 0) = *(buffer + 5);
-    *((uint8_t*)gyro_z + 1) = *(buffer + 4);
-
-    mpu6050BufferRead(MPU6050_ACCEL_XOUT_H, (uint8_t*)buffer, 6);
-
-    *((uint8_t*)accel_x + 0) = *(buffer + 1);
-    *((uint8_t*)accel_x + 1) = *(buffer + 0);
-    *((uint8_t*)accel_y + 0) = *(buffer + 3);
-    *((uint8_t*)accel_y + 1) = *(buffer + 2);
-    *((uint8_t*)accel_z + 0) = *(buffer + 5);
-    *((uint8_t*)accel_z + 1) = *(buffer + 4);
+    mpu6050BufferRead(MPU6050_ACCEL_XOUT_H, (uint8_t*)buffer, 14);
+    *accel_x = __builtin_bswap16(buffer[0]);
+    *accel_y = __builtin_bswap16(buffer[1]);
+    *accel_z = __builtin_bswap16(buffer[2]);
+    *gyro_x = __builtin_bswap16(buffer[4]);
+    *gyro_y = __builtin_bswap16(buffer[5]);
+    *gyro_z = __builtin_bswap16(buffer[6]);
 }
 
 

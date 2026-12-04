@@ -41,9 +41,9 @@ imuVectors_t imuGetData(void)
 
     mpu6050GetRawData(&gyro_x, &gyro_y, &gyro_z, &accel_x, &accel_y, &accel_z);
 
-    data.gyro.x = (float)gyro_x / _gyroScale; // convert to deg / sec
-    data.gyro.y = (float)gyro_y / _gyroScale;
-    data.gyro.z = (float)gyro_z / _gyroScale;
+    data.gyro.x = DEG_TO_RAD((float)gyro_x / _gyroScale);
+    data.gyro.y = DEG_TO_RAD((float)gyro_y / _gyroScale);
+    data.gyro.z = DEG_TO_RAD((float)gyro_z / _gyroScale);
     data.accel.x = (float)accel_x / _accelScale; // convert to g
     data.accel.y = (float)accel_y / _accelScale;
     data.accel.z = (float)accel_z / _accelScale;
