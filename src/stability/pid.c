@@ -48,6 +48,7 @@ float pidGetResponse(
         float deltaTime)
 {
     float error = setpoint - measurement;
+    float errorDot = -measurementDot;
 
     float p_term = obj->gains.p * error;
 
@@ -62,7 +63,7 @@ float pidGetResponse(
         obj->accumulator = 0.0f;
     }
 
-    float d_term = obj->gains.d * measurementDot;
+    float d_term = obj->gains.d * errorDot;
 
     return 0.01f * obj->gains.all * (p_term + i_term + d_term);
 }
@@ -144,7 +145,7 @@ bodyRates_t pid3AxisGetAngleResponse(
             setpoints.roll,
             isArmed,
             state.theta.roll,
-            -state.omega.roll,
+            state.omega.roll,
             deltaTime
     );
 
@@ -153,7 +154,7 @@ bodyRates_t pid3AxisGetAngleResponse(
             setpoints.pitch,
             isArmed,
             state.theta.pitch,
-            -state.omega.pitch,
+            state.omega.pitch,
             deltaTime
     );
 
@@ -164,7 +165,7 @@ bodyRates_t pid3AxisGetAngleResponse(
             setpoints.yaw,
             isArmed,
             state.omega.yaw,
-            -yawDotDot,
+            yawDotDot,
             deltaTime
     );
 
@@ -187,7 +188,7 @@ bodyRates_t pid3AxisGetRateResponse(
             setpoints.roll,
             isArmed,
             state.omega.roll,
-            -rollDotDot,
+            rollDotDot,
             deltaTime
     );
 
@@ -198,7 +199,7 @@ bodyRates_t pid3AxisGetRateResponse(
             setpoints.pitch,
             isArmed,
             state.omega.pitch,
-            -pitchDotDot,
+            pitchDotDot,
             deltaTime
     );
 
@@ -209,7 +210,7 @@ bodyRates_t pid3AxisGetRateResponse(
             setpoints.yaw,
             isArmed,
             state.omega.yaw,
-            -yawDotDot,
+            yawDotDot,
             deltaTime
     );
 
