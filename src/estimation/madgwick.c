@@ -34,17 +34,12 @@ platformState_t madgwickCompute(imuVectors_t imu, float dt)
     float qDot1, qDot2, qDot3, qDot4;
     float _2q0, _2q1, _2q2, _2q3, _4q0, _4q1, _4q2 ,_8q1, _8q2, q0q0, q1q1, q2q2, q3q3;
 
-    float gx = imu.gyro.x;
+    float gx = imu.gyro.x; // units of rad / sec
     float gy = imu.gyro.y;
     float gz = imu.gyro.z;
-    float ax = imu.accel.x;
+    float ax = imu.accel.x; // units of g
     float ay = imu.accel.y;
     float az = imu.accel.z;
-
-    gx = DEG_TO_RAD(gx);
-    gy = DEG_TO_RAD(gy);
-    gz = DEG_TO_RAD(gz);
-
 
     //Rate of change of quaternion from gyroscope
     qDot1 = 0.5f * (-_q1 * gx - _q2 * gy - _q3 * gz);
@@ -108,14 +103,14 @@ platformState_t madgwickCompute(imuVectors_t imu, float dt)
     _q3 *= recipNorm;
 
     platformState_t state;
-    state.omega.roll = imu.gyro.x; // I have no idea what axis this should be.
-    state.omega.pitch = imu.gyro.y;
-    state.omega.yaw = imu.gyro.z;
+    state.omega.roll    = imu.gyro.x;
+    state.omega.pitch   = imu.gyro.y;
+    state.omega.yaw     = imu.gyro.z;
 
     //Compute angles
-    state.theta.roll = atan2(_q0*_q1 + _q2*_q3, 0.5f - _q1*_q1 - _q2*_q2);
-    state.theta.pitch = -asin(constrainf(-2.0f * (_q1*_q3 - _q0*_q2),-0.999999,0.999999));
-    state.theta.yaw = -atan2(_q1*_q2 + _q0*_q3, 0.5f - _q2*_q2 - _q3*_q3);
+    state.theta.roll = atan2f(_q0*_q1 + _q2*_q3, 0.5f - _q1*_q1 - _q2*_q2);
+    state.theta.pitch = asinf(constrainf(-2.0f * (_q1*_q3 - _q0*_q2),-0.999999,0.999999));
+    state.theta.yaw = atan2f(_q1*_q2 + _q0*_q3, 0.5f - _q2*_q2 - _q3*_q3);
 
     return state;
 }

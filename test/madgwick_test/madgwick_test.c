@@ -64,10 +64,10 @@ int main()
         temp = state.omega.roll;
         state.omega.roll = state.omega.pitch;
         state.omega.pitch = temp;
-        state.omega.roll = -state.omega.roll; // Invert roll omega
-        state.theta.roll = -state.theta.roll; // Invert roll theta
         state.omega.pitch = -state.omega.pitch; // Invert pitch omega
         state.theta.pitch = -state.theta.pitch; // Invert pitch theta
+        state.omega.yaw = -state.omega.yaw; // Invert yaw omega
+        state.theta.yaw = -state.theta.yaw; // Invert yaw theta
 
         printf("State = {%7.02f %7.02f %7.02f %7.02f %7.02f %7.02f}\r\n",
                 RAD_TO_DEG(state.theta.roll), RAD_TO_DEG(state.theta.pitch), RAD_TO_DEG(state.theta.yaw),

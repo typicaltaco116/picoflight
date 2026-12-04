@@ -15,7 +15,7 @@ typedef struct {
 } accel_t;
 
 typedef struct {
-    float x;
+    float x; // units of radians!!!
     float y;
     float z;
 } gyro_t;
