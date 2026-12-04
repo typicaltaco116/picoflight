@@ -1,7 +1,7 @@
 #pragma once
 
 // Local Headers
-#include <picoflight/orientation/types.h>
+#include <picoflight/core/utilities.h>
 
 // Standard Headers
 #include <stdbool.h>
@@ -37,12 +37,12 @@ void outputMixerFixedWingInit(outputMixerFixedWingPinout_t *pinout);
 void outputMixerInit(outputMixerType_e type, void *pinoutStruct);
 
 // expects commands from -1 to 1
-void outputMixerGetQuadOutputs(bodyRates_t cmd, float throttle, float *outputs);
+void outputMixerGetQuadOutputs(float3_t cmd, float throttle, float *outputs);
 
 // expects command to be -1 to 1
-void outputMixerGetFixedWingOutputs(bodyRates_t cmd, float throttle, float *outputs);
+void outputMixerGetFixedWingOutputs(float3_t cmd, float throttle, float *outputs);
 
 // expects commands to be -1 to 1
-void outputMixerGetOutputs(bodyRates_t cmd, float throttle, float *outputs);
+void outputMixerGetOutputs(float3_t cmd, float throttle, float *outputs);
 
 void outputMixerSetArm(bool armed);

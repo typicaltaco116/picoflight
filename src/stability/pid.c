@@ -132,15 +132,15 @@ void pid3AxisFree(pid3Axis_t *obj)
     free(obj);
 }
 
-bodyRates_t pid3AxisGetAngleResponse(
+float3_t pid3AxisGetAngleResponse(
         pid3Axis_t *obj,
         platformState_t state,
         float deltaTime,
         bodyAngles_t setpoints, // the yaw in this vector is a rate!!!!!!
         bool isArmed)
 {
-    bodyRates_t cmd;
-    cmd.roll = pidGetResponse(
+    float3_t cmd;
+    cmd.x = pidGetResponse(
             obj->rollAngleController,
             setpoints.roll,
             isArmed,
@@ -149,7 +149,7 @@ bodyRates_t pid3AxisGetAngleResponse(
             deltaTime
     );
 
-    cmd.pitch = pidGetResponse(
+    cmd.y = pidGetResponse(
             obj->pitchAngleController,
             setpoints.pitch,
             isArmed,
@@ -160,7 +160,7 @@ bodyRates_t pid3AxisGetAngleResponse(
 
     float yawDotDot = (state.omega.yaw - obj->yawDifferentiatorState) / deltaTime;
     obj->yawDifferentiatorState = state.omega.yaw;
-    cmd.yaw = pidGetResponse(
+    cmd.z = pidGetResponse(
             obj->yawRateController,
             setpoints.yaw,
             isArmed,
@@ -172,18 +172,18 @@ bodyRates_t pid3AxisGetAngleResponse(
     return cmd;
 }
 
-bodyRates_t pid3AxisGetRateResponse(
+float3_t pid3AxisGetRateResponse(
         pid3Axis_t *obj,
         platformState_t state,
         float deltaTime,
         bodyRates_t setpoints,
         bool isArmed)
 {
-    bodyRates_t cmd;
+    float3_t cmd;
 
     float rollDotDot = (state.omega.roll - obj->rollDifferentiatorState) / deltaTime;
     obj->rollDifferentiatorState = state.omega.roll;
-    cmd.roll = pidGetResponse(
+    cmd.x = pidGetResponse(
             obj->rollRateController,
             setpoints.roll,
             isArmed,
@@ -194,7 +194,7 @@ bodyRates_t pid3AxisGetRateResponse(
 
     float pitchDotDot = (state.omega.pitch - obj->pitchDifferentiatorState) / deltaTime;
     obj->pitchDifferentiatorState = state.omega.pitch;
-    cmd.pitch = pidGetResponse(
+    cmd.y = pidGetResponse(
             obj->pitchRateController,
             setpoints.pitch,
             isArmed,
@@ -205,7 +205,7 @@ bodyRates_t pid3AxisGetRateResponse(
 
     float yawDotDot = (state.omega.yaw - obj->yawDifferentiatorState) / deltaTime;
     obj->yawDifferentiatorState = state.omega.yaw;
-    cmd.yaw = pidGetResponse(
+    cmd.z = pidGetResponse(
             obj->yawRateController,
             setpoints.yaw,
             isArmed,

@@ -43,7 +43,7 @@ void outputMixerInit(outputMixerType_e type, void *pinout)
 // Motor 3: Back Right
 // Motor 4: Back Left
 // expects commands from -1 to 1
-void outputMixerGetQuadOutputs(bodyRates_t cmd, float throttle, float *outputs)
+void outputMixerGetQuadOutputs(float3_t cmd, float throttle, float *outputs)
 {
     float motor1, motor2, motor3, motor4;
     outputMixerQuadPinout_t *pinout = (outputMixerQuadPinout_t*)_pinoutStruct;
@@ -51,14 +51,15 @@ void outputMixerGetQuadOutputs(bodyRates_t cmd, float throttle, float *outputs)
     if (_armedFlag) {
         throttle    = mapf(throttle, -1.0f, 1.0f, 0.0f, 1.0f);
 
-        cmd.roll    *= 0.1f;
-        cmd.pitch   *= 0.1f;
-        cmd.yaw     *= 0.1f;
+        float roll, pitch, yaw;
+        roll    = 0.1f * cmd.x;
+        pitch   = 0.1f * cmd.y;
+        yaw     = 0.1f * cmd.z;
 
-        motor1 = constrainf(throttle - cmd.pitch + cmd.roll + cmd.yaw, 0.0f, 1.0f);
-        motor2 = constrainf(throttle - cmd.pitch - cmd.roll - cmd.yaw, 0.0f, 1.0f);
-        motor3 = constrainf(throttle + cmd.pitch - cmd.roll + cmd.yaw, 0.0f, 1.0f);
-        motor4 = constrainf(throttle + cmd.pitch + cmd.roll - cmd.yaw, 0.0f, 1.0f);
+        motor1 = constrainf(throttle - pitch + roll + yaw, 0.0f, 1.0f);
+        motor2 = constrainf(throttle - pitch - roll - yaw, 0.0f, 1.0f);
+        motor3 = constrainf(throttle + pitch - roll + yaw, 0.0f, 1.0f);
+        motor4 = constrainf(throttle + pitch + roll - yaw, 0.0f, 1.0f);
     } else {
         motor1 = motor2 = motor3 = motor4 = 0.0f;
     }
@@ -70,21 +71,25 @@ void outputMixerGetQuadOutputs(bodyRates_t cmd, float throttle, float *outputs)
 }
 
 // expects command to be -1 to 1
-void outputMixerGetFixedWingOutputs(bodyRates_t cmd, float throttle, float *outputs)
+void outputMixerGetFixedWingOutputs(float3_t cmd, float throttle, float *outputs)
 {
     outputMixerFixedWingPinout_t *pinout = (outputMixerFixedWingPinout_t*)_pinoutStruct;
 
     if (!_armedFlag)
         throttle = -1.0f;
 
+    float roll    = cmd.x;
+    float pitch   = cmd.y;
+    float yaw     = cmd.z;
+
     outputs[pinout->throttle - 1]   = throttle;
-    outputs[pinout->aileron - 1]    = cmd.roll;
-    outputs[pinout->elevator - 1]   = cmd.pitch;
-    outputs[pinout->rudder - 1]     = cmd.yaw;
+    outputs[pinout->aileron - 1]    = roll;
+    outputs[pinout->elevator - 1]   = pitch;
+    outputs[pinout->rudder - 1]     = yaw;
 }
 
 // expects commands to be -1 to 1
-void outputMixerGetOutputs(bodyRates_t cmd, float throttle, float *outputs)
+void outputMixerGetOutputs(float3_t cmd, float throttle, float *outputs)
 {
     switch (_type) {
         default:

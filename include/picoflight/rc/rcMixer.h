@@ -41,5 +41,6 @@ void rcMixerSetAngleLimits(float roll, float pitch); // units of degrees.;
 
 void rcMixerSetAxisMapping(uint rollCh, uint pitchCh, uint yawCh);
 
+// Both output in terms of radians.
 bodyRates_t rcMixerGetRateSetpoints(rc_t inputRC);
 bodyAngles_t rcMixerGetAngleSetpoints(rc_t inputRC);

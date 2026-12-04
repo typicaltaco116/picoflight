@@ -2,6 +2,7 @@
 
 // Local Headers
 #include <picoflight/orientation/types.h>
+#include <picoflight/core/utilities.h>
 
 // Standard Headers
 #include <stdbool.h>
@@ -82,7 +83,7 @@ pid3Axis_t* pid3AxisConstructFromFlash(
 
 void pid3AxisFree(pid3Axis_t *obj);
 
-bodyRates_t pid3AxisGetAngleResponse(
+float3_t pid3AxisGetAngleResponse(
         pid3Axis_t *obj,
         platformState_t state,
         float deltaTime,
@@ -90,7 +91,7 @@ bodyRates_t pid3AxisGetAngleResponse(
         bool isArmed
 );
 
-bodyRates_t pid3AxisGetRateResponse(
+float3_t pid3AxisGetRateResponse(
         pid3Axis_t *obj,
         platformState_t state,
         float deltaTime,
