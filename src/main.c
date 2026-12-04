@@ -10,6 +10,7 @@
 #include <picoflight/core/utilities.h>
 #include <picoflight/core/config.h>
 #include <picoflight/core/cli.h>
+#include <picoflight/estimation/lowpass.h>
 #include <picoflight/staticParams.h>
 
 // pico-sdk Headers
@@ -18,12 +19,13 @@
 #include <hardware/watchdog.h>
 
 // Standard Headers
-#include <string.h>
+#include <stdio.h>
 
 
 // Global Variables
 pid3Axis_t *controller;
 bool calibrationPrearm = false;
+
 
 void picoflightInit(void)
 {
@@ -39,9 +41,8 @@ void picoflightInit(void)
     calibrationPrearm = imuGetIsCalibrated();
     if (calibrationPrearm)
         imuLoadCalibration();
-    else
-        imuSaveCalibrationBlocking(10000);
 
+    lowpassInit(LPF_CUTOFF, LOOP_PERIOD_S);
     madgwickSetStepSize(MADGWICK_STEP_SIZE);
 
     dshotx4Init(
@@ -73,15 +74,16 @@ void picoflightInit(void)
     };
     rcMixerSetChannelParameters(1, mixParams);
     rcMixerSetChannelParameters(2, mixParams);
+    rcMixerSetChannelParameters(3, mixParams);
     rcMixerSetChannelParameters(4, mixParams);
 
 
     controller = pid3AxisConstructFromFlash(
-            (pidGains_t){.p = 1.0f, .i = 0.0f, .d = 1.0f, .all = 1.0f}, // Roll Rate
-            (pidGains_t){.p = 1.0f, .i = 0.0f, .d = 1.0f, .all = 1.0f}, // Roll Angle
-            (pidGains_t){.p = 1.0f, .i = 0.0f, .d = 1.0f, .all = 1.0f}, // Pitch Rate
-            (pidGains_t){.p = 1.0f, .i = 0.0f, .d = 1.0f, .all = 1.0f}, // Pitch Angle
-            (pidGains_t){.p = 1.0f, .i = 0.0f, .d = 1.0f, .all = 1.0f}, // Yaw Rate
+            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 0.0f, .all = 0.5f}, // Roll Rate
+            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 0.0f, .all = 5.0f}, // Roll Angle
+            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 0.0f, .all = 0.5f}, // Pitch Rate
+            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 0.0f, .all = 5.0f}, // Pitch Angle
+            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 0.0f, .all = 0.5f}, // Yaw Rate
             (pidIntegralLimits_t){.iMax = 10.0f, .iMin = -10.0f},
             (pidIntegralLimits_t){.iMax = 10.0f, .iMin = -10.0f},
             (pidIntegralLimits_t){.iMax = 10.0f, .iMin = -10.0f},
@@ -90,7 +92,7 @@ void picoflightInit(void)
     );
 
     outputMixerQuadPinout_t pinout = {
-        .m1 = 5, .m2 = 6, .m3 = 7, .m4 = 8,
+        .m1 = 2, .m2 = 4, .m3 = 3, .m4 = 1,
         .numAux = 0, .aux = NULL
     };
     outputMixerInit(MIXER_QUADCOPTER, &pinout);
@@ -109,6 +111,8 @@ void handleUSBCLI(void)
 int main(void)
 {
     picoflightInit();
+    while (!stdio_usb_connected());
+    cliProcessInputBlocking();
 
     bodyAngles_t angleSetpoints;
     bodyRates_t rateSetpoints;
@@ -122,20 +126,27 @@ int main(void)
     while (1) {
         float dt = (float)deltaTime_us * 1E-6;
 
-        handleUSBCLI();
+        //handleUSBCLI();
 
-        imuVectors_t IMU_data = imuGetData();
+        imuVectors_t IMU_data = lowpassApply(imuGetData()); // MAJOR SLOWDOWN!!!
         platformState_t state = madgwickCompute(IMU_data, dt); 
+        float temp;
+        temp = state.theta.roll;
+        state.theta.roll = state.theta.pitch;
+        state.theta.pitch = temp;
+        temp = state.omega.roll;
+        state.omega.roll = state.omega.pitch;
+        state.omega.pitch = temp;
+        state.omega.pitch = -state.omega.pitch; // Invert pitch omega
+        state.theta.pitch = -state.theta.pitch; // Invert pitch theta
+        state.omega.yaw = -state.omega.yaw; // Invert yaw omega
+        state.theta.yaw = -state.theta.yaw; // Invert yaw theta
 
         rc_t radioChannels;
         if (sbusGetChannels(radioChannels)) {
-            isFailsafe = sbusGetIsFailsafe();
-            isArmed = !isFailsafe && calibrationPrearm;
-            isArmed = isArmed && (radioChannels[ARM_CHANNEL] > 0.0f);
+            isArmed = (radioChannels[ARM_CHANNEL] > 0.0f);
             outputMixerSetArm(isArmed);
             isAngle = (radioChannels[MODE_CHANNEL] < 0.0f);
-
-            throttle = radioChannels[THROT_CHANNEL];
 
             if (isAngle) {
                 angleSetpoints = rcMixerGetAngleSetpoints(radioChannels);
@@ -143,9 +154,11 @@ int main(void)
             else {
                 rateSetpoints = rcMixerGetRateSetpoints(radioChannels);
             }
+            throttle = radioChannels[THROT_CHANNEL];
         }
+        isFailsafe = sbusGetIsFailsafe() || !calibrationPrearm;
 
-        bodyRates_t command;
+        float3_t command;
         if (isAngle) {
             command = pid3AxisGetAngleResponse(
                     controller,
@@ -167,8 +180,25 @@ int main(void)
 
         float outputs[4];
         outputMixerGetOutputs(command, throttle, outputs);
-        if (isArmed)
+        if (isArmed && !isFailsafe) {
+            static uint32_t counter = 0;
+            if (counter++ % 100 == 0) {
+                printf("%7.1f %7.1f %7.1f ",
+                        RAD_TO_DEG(angleSetpoints.roll),
+                        RAD_TO_DEG(angleSetpoints.pitch),
+                        RAD_TO_DEG(angleSetpoints.yaw)
+                );
+                printf("%7.1f %7.1f %7.1f ",
+                        RAD_TO_DEG(state.theta.roll),
+                        RAD_TO_DEG(state.theta.pitch),
+                        RAD_TO_DEG(state.theta.yaw)
+                );
+                printf("%5.2f %5.2f %5.2f ", command.x, command.y, command.z);
+                printf("%9e\n", dt * 1E6);
+                //printf("%5.2f %5.2f %5.2f %5.2f\n", outputs[0], outputs[1], outputs[2], outputs[3]);
+            }
             dshotx4SendNormThrottles(outputs);
+        }
         else
             dshotx4SendThrottles((uint16_t[]){0, 0, 0, 0});
 

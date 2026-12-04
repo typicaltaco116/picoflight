@@ -35,11 +35,27 @@ static imuVectors_t vector_sub(imuVectors_t A, imuVectors_t B)
 
 imuVectors_t imuGetData(void)
 {
+    static uint32_t counter = 0;
+    static int16_t prevAccelX;
+    static int16_t prevAccelY;
+    static int16_t prevAccelZ;
+
     int16_t gyro_x, gyro_y, gyro_z;
     int16_t accel_x, accel_y, accel_z;
     imuVectors_t data;
 
-    mpu6050GetRawData(&gyro_x, &gyro_y, &gyro_z, &accel_x, &accel_y, &accel_z);
+    if (counter++ % 4 == 0) {
+        mpu6050GetRawData(&gyro_x, &gyro_y, &gyro_z, &accel_x, &accel_y, &accel_z);
+        prevAccelX = accel_x;
+        prevAccelY = accel_y;
+        prevAccelZ = accel_z;
+    }
+    else {
+        mpu6050GetRawGyro(&gyro_x, &gyro_y, &gyro_z);
+         accel_x = prevAccelX;
+         accel_y = prevAccelY;
+         accel_z = prevAccelZ;
+    }
 
     data.gyro.x = DEG_TO_RAD((float)gyro_x / _gyroScale);
     data.gyro.y = DEG_TO_RAD((float)gyro_y / _gyroScale);

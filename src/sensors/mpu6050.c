@@ -159,7 +159,7 @@ void mpu6050BufferRead(uint8_t start_address, uint8_t *buffer, size_t length)
 void mpu6050GetRawData(int16_t* gyro_x, int16_t* gyro_y, int16_t* gyro_z,
                    int16_t* accel_x, int16_t* accel_y, int16_t* accel_z)
 {
-    uint16_t buffer[8];
+    uint16_t buffer[7];
 
     mpu6050BufferRead(MPU6050_ACCEL_XOUT_H, (uint8_t*)buffer, 14);
     *accel_x = __builtin_bswap16(buffer[0]);
@@ -168,6 +168,16 @@ void mpu6050GetRawData(int16_t* gyro_x, int16_t* gyro_y, int16_t* gyro_z,
     *gyro_x = __builtin_bswap16(buffer[4]);
     *gyro_y = __builtin_bswap16(buffer[5]);
     *gyro_z = __builtin_bswap16(buffer[6]);
+}
+
+void mpu6050GetRawGyro(int16_t* gyro_x, int16_t* gyro_y, int16_t* gyro_z)
+{
+    uint16_t buffer[3];
+
+    mpu6050BufferRead(MPU6050_GYRO_XOUT_H, (uint8_t*)buffer, 6);
+    *gyro_x = __builtin_bswap16(buffer[0]);
+    *gyro_y = __builtin_bswap16(buffer[1]);
+    *gyro_z = __builtin_bswap16(buffer[2]);
 }
 
 

@@ -41,6 +41,8 @@ void mpu6050BufferRead(uint8_t start_address, uint8_t *buffer, size_t length);
 
 void mpu6050GetRawData(int16_t* gyro_x, int16_t* gyro_y, int16_t* gyro_z,
                    int16_t* accel_x, int16_t* accel_y, int16_t* accel_z);
+void mpu6050GetRawGyro(int16_t* gyro_x, int16_t* gyro_y, int16_t* gyro_z);
+
 
 bool mpu6050IsDataReady(void);
 
