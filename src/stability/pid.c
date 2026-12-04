@@ -53,8 +53,13 @@ float pidGetResponse(
 
     float i_term = 0.0f;
     if (isArmed) {
-        i_term = obj->gains.i * error * deltaTime + obj->accumulator;
-        obj->accumulator += i_term;
+        obj->accumulator += obj->gains.i * error * deltaTime;
+        obj->accumulator = constrainf(obj->accumulator, obj->bounds.iMin, 
+                obj->bounds.iMax);
+        i_term = obj->accumulator;
+    }
+    else {
+        obj->accumulator = 0.0f;
     }
 
     float d_term = obj->gains.d * measurementDot;
@@ -139,7 +144,7 @@ bodyRates_t pid3AxisGetAngleResponse(
             setpoints.roll,
             isArmed,
             state.theta.roll,
-            state.omega.roll,
+            -state.omega.roll,
             deltaTime
     );
 
@@ -148,7 +153,7 @@ bodyRates_t pid3AxisGetAngleResponse(
             setpoints.pitch,
             isArmed,
             state.theta.pitch,
-            state.omega.pitch,
+            -state.omega.pitch,
             deltaTime
     );
 
@@ -159,7 +164,7 @@ bodyRates_t pid3AxisGetAngleResponse(
             setpoints.yaw,
             isArmed,
             state.omega.yaw,
-            yawDotDot,
+            -yawDotDot,
             deltaTime
     );
 
@@ -178,22 +183,22 @@ bodyRates_t pid3AxisGetRateResponse(
     float rollDotDot = (state.omega.roll - obj->rollDifferentiatorState) / deltaTime;
     obj->rollDifferentiatorState = state.omega.roll;
     cmd.roll = pidGetResponse(
-            obj->rollAngleController,
+            obj->rollRateController,
             setpoints.roll,
             isArmed,
             state.omega.roll,
-            rollDotDot,
+            -rollDotDot,
             deltaTime
     );
 
     float pitchDotDot = (state.omega.pitch - obj->pitchDifferentiatorState) / deltaTime;
     obj->pitchDifferentiatorState = state.omega.pitch;
     cmd.pitch = pidGetResponse(
-            obj->pitchAngleController,
+            obj->pitchRateController,
             setpoints.pitch,
             isArmed,
             state.omega.pitch,
-            pitchDotDot,
+            -pitchDotDot,
             deltaTime
     );
 
@@ -204,7 +209,7 @@ bodyRates_t pid3AxisGetRateResponse(
             setpoints.yaw,
             isArmed,
             state.omega.yaw,
-            yawDotDot,
+            -yawDotDot,
             deltaTime
     );
 

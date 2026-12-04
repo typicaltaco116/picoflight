@@ -38,6 +38,10 @@ void outputMixerInit(outputMixerType_e type, void *pinout)
     }
 }
 
+// Motor 1: Front Left
+// Motor 2: Front Right
+// Motor 3: Back Right
+// Motor 4: Back Left
 // expects commands from -1 to 1
 void outputMixerGetQuadOutputs(bodyRates_t cmd, float throttle, float *outputs)
 {

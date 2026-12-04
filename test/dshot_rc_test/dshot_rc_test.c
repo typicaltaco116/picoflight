@@ -2,6 +2,7 @@
 #include <picoflight/actuators/dshotx4.h>
 #include <picoflight/rc/sbus.h>
 #include <picoflight/core/utilities.h>
+#include <picoflight/core/cli.h>
 
 // pico-sdk Headers
 #include <pico/stdlib.h>
@@ -19,6 +20,9 @@ int main(void)
     sleep_ms(1000);
     sbusInitBus(SBUS_UART_INST, SBUS_RX_PIN);
     dshotx4Init(DSHOT_PINBASE, 4, DSHOT_SPEED, pio0, 0);
+
+    while (!stdio_usb_connected());
+    cliProcessInputBlocking();
 
     while (1) {
         sleep_us(200);
