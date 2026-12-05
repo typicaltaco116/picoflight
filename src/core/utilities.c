@@ -78,7 +78,7 @@ uint64_t smartDelay(uint64_t delay_us)
 {
     static uint64_t prevTime = 0;
     uint64_t currentTime = time_us_64();
-    while (currentTime - prevTime <= delay_us) {
+    while (currentTime - prevTime < delay_us) {
         tight_loop_contents();
         currentTime = time_us_64();
     }

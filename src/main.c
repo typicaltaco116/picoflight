@@ -183,19 +183,9 @@ int main(void)
         if (isArmed && !isFailsafe) {
             static uint32_t counter = 0;
             if (counter++ % 100 == 0) {
-                printf("%7.1f %7.1f %7.1f ",
-                        RAD_TO_DEG(angleSetpoints.roll),
-                        RAD_TO_DEG(angleSetpoints.pitch),
-                        RAD_TO_DEG(angleSetpoints.yaw)
-                );
-                printf("%7.1f %7.1f %7.1f ",
-                        RAD_TO_DEG(state.theta.roll),
-                        RAD_TO_DEG(state.theta.pitch),
-                        RAD_TO_DEG(state.theta.yaw)
-                );
-                printf("%5.2f %5.2f %5.2f ", command.x, command.y, command.z);
+                printf("%5.2f %5.2f %5.2f -- ", command.x, command.y, command.z);
+                printf("%5.2f %5.2f %5.2f %5.2f -- ", outputs[0], outputs[1], outputs[2], outputs[3]);
                 printf("%9e\n", dt * 1E6);
-                //printf("%5.2f %5.2f %5.2f %5.2f\n", outputs[0], outputs[1], outputs[2], outputs[3]);
             }
             dshotx4SendNormThrottles(outputs);
         }
