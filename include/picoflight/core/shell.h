@@ -23,3 +23,6 @@ int32_t shellExecuteDirection(char **argv, int32_t argc);
 
 // calibrate <cycles>
 int32_t shellExecuteCalibrate(char **argv, int32_t argc);
+
+// dump [all, tune, rates]
+int32_t shellExecuteDump(char **argv, int32_t argc);

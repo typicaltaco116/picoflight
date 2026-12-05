@@ -15,6 +15,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
@@ -168,4 +169,46 @@ int32_t shellExecuteCalibrate(char **argv, int32_t argc)
         return EXIT_SUCCESS;
     else
         return EXIT_FAILURE;
+}
+
+int32_t shellExecuteDump(char **argv, int32_t argc)
+{
+    if (argc != 2) {
+        printf("Usage: %s [all, tune, rates]\n", argv[0]);
+        return EXIT_FAILURE;
+    }
+    if (strcmp(argv[1], "all") == 0) {
+        printf("Not yet implemented sry.\n");
+    }
+    else if (strcmp(argv[1], "tune") == 0) {
+        shellExecuteGet((char*[]){"get", "float", "ROLL_RATE_P"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "ROLL_RATE_I"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "ROLL_RATE_D"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "ROLL_RATE_ALL"}, 3);
+        puts("\n");
+        shellExecuteGet((char*[]){"get", "float", "PITCH_RATE_P"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "PITCH_RATE_I"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "PITCH_RATE_D"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "PITCH_RATE_ALL"}, 3);
+        puts("\n");
+        shellExecuteGet((char*[]){"get", "float", "YAW_RATE_P"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "YAW_RATE_I"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "YAW_RATE_D"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "YAW_RATE_ALL"}, 3);
+        puts("\n");
+        shellExecuteGet((char*[]){"get", "float", "ROLL_ANGLE_P"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "ROLL_ANGLE_I"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "ROLL_ANGLE_D"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "ROLL_ANGLE_ALL"}, 3);
+        puts("\n");
+        shellExecuteGet((char*[]){"get", "float", "PITCH_ANGLE_P"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "PITCH_ANGLE_I"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "PITCH_ANGLE_D"}, 3);
+        shellExecuteGet((char*[]){"get", "float", "PITCH_ANGLE_ALL"}, 3);
+        puts("\n");
+    }
+    else if (strcmp(argv[1], "tune") == 0) {
+    }
+
+    return EXIT_SUCCESS;
 }

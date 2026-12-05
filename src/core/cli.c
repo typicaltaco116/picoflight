@@ -26,6 +26,7 @@ static const char* _path[] = {
     "reset", // sets all config parameters to default values.
     "direction",
     "calibrate",
+    "dump",
     "exit"
 };
 typedef enum {
@@ -35,6 +36,7 @@ typedef enum {
     PATH_RESET,
     PATH_DIRECTION,
     PATH_CALIBRATE,
+    PATH_DUMP,
     PATH_EXIT
 } path_e;
 static const uint32_t _pathEntries = sizeof(_path) / sizeof(_path[0]);
@@ -48,6 +50,7 @@ executablePtr_t _pathExecutables[] = {
     shellExecuteReset,
     shellExecuteDirection,
     shellExecuteCalibrate,
+    shellExecuteDump,
 };
 
 // If value is found return path index. Else return -1.
