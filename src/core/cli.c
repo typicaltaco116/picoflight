@@ -168,10 +168,16 @@ static void blockingReadlineStripped(char *buffer, uint32_t bufferSize)
 {
     uint32_t idx = 0;
 
+    // Discard stale bytes.
+    while (getchar_timeout_us(0) != PICO_ERROR_TIMEOUT)
+        tight_loop_contents();
+
     while (idx < bufferSize - 1) {
         int c = stdio_getchar();
         stdio_putchar(c);
-        if (c == PICO_ERROR_TIMEOUT || (char)c == '\r') {
+        if (c == PICO_ERROR_GENERIC)
+            continue;
+        else if ((char)c == '\r') {
             printf("\n");
             break;
         }
@@ -181,9 +187,8 @@ static void blockingReadlineStripped(char *buffer, uint32_t bufferSize)
                 idx--;
             }
         }
-        else {
+        else
             buffer[idx++] = (char)c;
-        }
     }
 
     buffer[idx] = '\0'; // null terminate
