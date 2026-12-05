@@ -79,11 +79,11 @@ void picoflightInit(void)
 
 
     controller = pid3AxisConstructFromFlash(
-            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 0.0f, .all = 0.5f}, // Roll Rate
-            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 0.0f, .all = 5.0f}, // Roll Angle
-            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 0.0f, .all = 0.5f}, // Pitch Rate
-            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 0.0f, .all = 5.0f}, // Pitch Angle
-            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 0.0f, .all = 0.5f}, // Yaw Rate
+            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 1.0f, .all = 2.0f}, // Roll Rate
+            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 2.0f, .all = 15.0f}, // Roll Angle
+            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 1.0f, .all = 2.0f}, // Pitch Rate
+            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 2.0f, .all = 15.0f}, // Pitch Angle
+            (pidGains_t){.p = 5.0f, .i = 0.0f, .d = 0.0f, .all = 12.0f}, // Yaw Rate
             (pidIntegralLimits_t){.iMax = 10.0f, .iMin = -10.0f},
             (pidIntegralLimits_t){.iMax = 10.0f, .iMin = -10.0f},
             (pidIntegralLimits_t){.iMax = 10.0f, .iMin = -10.0f},
@@ -111,8 +111,6 @@ void handleUSBCLI(void)
 int main(void)
 {
     picoflightInit();
-    while (!stdio_usb_connected());
-    cliProcessInputBlocking();
 
     bodyAngles_t angleSetpoints;
     bodyRates_t rateSetpoints;
@@ -126,9 +124,9 @@ int main(void)
     while (1) {
         float dt = (float)deltaTime_us * 1E-6;
 
-        //handleUSBCLI();
+        handleUSBCLI();
 
-        imuVectors_t IMU_data = lowpassApply(imuGetData()); // MAJOR SLOWDOWN!!!
+        imuVectors_t IMU_data = lowpassApply(imuGetData());
         platformState_t state = madgwickCompute(IMU_data, dt); 
         float temp;
         temp = state.theta.roll;
@@ -181,12 +179,12 @@ int main(void)
         float outputs[4];
         outputMixerGetOutputs(command, throttle, outputs);
         if (isArmed && !isFailsafe) {
-            static uint32_t counter = 0;
-            if (counter++ % 100 == 0) {
-                printf("%5.2f %5.2f %5.2f -- ", command.x, command.y, command.z);
-                printf("%5.2f %5.2f %5.2f %5.2f -- ", outputs[0], outputs[1], outputs[2], outputs[3]);
-                printf("%9e\n", dt * 1E6);
-            }
+            //static uint32_t counter = 0;
+            //if (counter++ % 100 == 0) {
+            //    printf("%5.2f %5.2f %5.2f -- ", command.x, command.y, command.z);
+            //    printf("%5.2f %5.2f %5.2f %5.2f -- ", outputs[1], outputs[3], outputs[2], outputs[0]);
+            //    printf("%9e\n", dt * 1E6);
+            //}
             dshotx4SendNormThrottles(outputs);
         }
         else

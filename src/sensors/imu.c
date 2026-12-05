@@ -42,7 +42,7 @@ imuVectors_t imuGetData(void)
     int16_t accel_x, accel_y, accel_z;
     imuVectors_t data;
 
-    if (_counter++ % 4 == 0) {
+    if (_counter++ % 2 == 0) {
         mpu6050GetRawData(&gyro_x, &gyro_y, &gyro_z, &accel_x, &accel_y, &accel_z);
         _prevAccelX = accel_x;
         _prevAccelY = accel_y;

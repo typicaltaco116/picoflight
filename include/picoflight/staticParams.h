@@ -1,7 +1,7 @@
 #pragma once
 
 // Global Parameters
-#define LOOP_FREQ_HZ    (4E3) // 4kHz
+#define LOOP_FREQ_HZ    (2E3) // 2kHz
 #define LOOP_PERIOD_S   (1 / LOOP_FREQ_HZ)
 #define LOOP_PERIOD_US  (LOOP_PERIOD_S * 1E6)
 
@@ -16,7 +16,7 @@
 
 // Madgwick Parameters
 #define MADGWICK_STEP_SIZE  0.2f
-#define LPF_CUTOFF          100.0f
+#define LPF_CUTOFF          80.0f
 
 // DSHOT Parameters
 #define DSHOT_PINBASE   2
