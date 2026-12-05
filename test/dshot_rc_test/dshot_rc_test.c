@@ -25,7 +25,7 @@ int main(void)
     cliProcessInputBlocking();
 
     while (1) {
-        sleep_us(200);
+        sleep_us(1000);
 
         rc_t ch;
         if (sbusGetChannels(ch))
