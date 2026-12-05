@@ -13,6 +13,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+#define I2C_BUS_TIMEOUT_US  (2000)
+
 static i2c_inst_t *IMU_i2c_instance;
 static mpu6050SampleRate_e sample_rate;
 static mpu6050GyroScale_e gyro_scale;
@@ -53,7 +55,7 @@ void mpu6050InitDevice(
     sleep_ms(100);
 
     // Clear Sleep Bit
-    mpu6050RegisterWrite(MPU6050_PWR_MGMT_1, 0x00);
+    mpu6050RegisterWrite(MPU6050_PWR_MGMT_1, 0x01);
     sleep_ms(10);
 
     uint8_t gyroConfigValue;
@@ -133,26 +135,43 @@ void mpu6050InitDevice(
 
 void mpu6050RegisterWrite(uint8_t address, uint8_t data)
 {
-    uint8_t buffer[2];
-    buffer[0] = address;
-    buffer[1] = data;
-    i2c_write_blocking(IMU_i2c_instance, MPU6050_I2C_ADDR, buffer, 2, false);
+    i2c_write_timeout_us(
+            IMU_i2c_instance,
+            MPU6050_I2C_ADDR,
+            (uint8_t[]){address, data},
+            2,
+            false,
+            I2C_BUS_TIMEOUT_US
+    );
+}
+
+
+void mpu6050BufferRead(uint8_t start_address, uint8_t *buffer, size_t length)
+{
+    i2c_write_timeout_us(
+            IMU_i2c_instance,
+            MPU6050_I2C_ADDR,
+            (uint8_t[]){start_address},
+            1,
+            true,
+            I2C_BUS_TIMEOUT_US
+    );
+    i2c_read_timeout_us(
+            IMU_i2c_instance,
+            MPU6050_I2C_ADDR,
+            buffer,
+            length,
+            false,
+            I2C_BUS_TIMEOUT_US
+    );
 }
 
 
 uint8_t mpu6050RegisterRead(uint8_t address)
 {
     uint8_t value;
-    i2c_write_blocking(IMU_i2c_instance, MPU6050_I2C_ADDR, (uint8_t[]){address}, 1, true);
-    i2c_read_blocking(IMU_i2c_instance, MPU6050_I2C_ADDR, &value, 1, false);
+    mpu6050BufferRead(address, &value, 1);
     return value;
-}
-
-
-void mpu6050BufferRead(uint8_t start_address, uint8_t *buffer, size_t length)
-{
-    i2c_write_blocking(IMU_i2c_instance, MPU6050_I2C_ADDR, (uint8_t[]){start_address}, 1, true);
-    i2c_read_blocking(IMU_i2c_instance, MPU6050_I2C_ADDR, buffer, length, false);
 }
 
 
